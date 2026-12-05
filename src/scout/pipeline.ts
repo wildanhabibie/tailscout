@@ -8,6 +8,7 @@
  */
 
 import type { CoinGeckoClient } from "../coingecko/client.js";
+import { holderPercentages } from "../coingecko/client.js";
 import type { PoolResource } from "../coingecko/types.js";
 import {
   scoreToken,
@@ -144,10 +145,7 @@ export async function runScout(
   let top10HolderSharePct: number | null = null;
   const holdersGate = await client.tokenTopHolders(mint);
   if (holdersGate.available) {
-    const pcts = holdersGate.data.data
-      .map((h) => h.attributes?.percentage)
-      .filter((p): p is number => typeof p === "number" && Number.isFinite(p))
-      .sort((a, b) => b - a);
+    const pcts = holderPercentages(holdersGate.data).sort((a, b) => b - a);
     if (pcts.length > 0) {
       top10HolderSharePct = pcts.slice(0, 10).reduce((a, b) => a + b, 0);
     } else {
@@ -273,10 +271,7 @@ export async function fetchTokenSnapshot(
   let top10: number | null = null;
   const gate = await client.tokenTopHolders(mint);
   if (gate.available) {
-    const pcts = gate.data.data
-      .map((h) => h.attributes?.percentage)
-      .filter((p): p is number => typeof p === "number" && Number.isFinite(p))
-      .sort((a, b) => b - a);
+    const pcts = holderPercentages(gate.data).sort((a, b) => b - a);
     if (pcts.length > 0) top10 = pcts.slice(0, 10).reduce((a, b) => a + b, 0);
   }
   return {

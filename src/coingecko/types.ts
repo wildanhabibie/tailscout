@@ -116,18 +116,29 @@ export interface PoolListResponse {
 }
 
 export interface TopHolderEntry {
+  rank?: number;
   address?: string;
-  /** Share of supply held, in percent (0-100), when the API reports it. */
-  percentage?: number | null;
+  label?: string | null;
+  /** Share of supply held, in percent (0-100); the live API sends a string. */
+  percentage?: string | number | null;
   amount?: string | number | null;
+  value?: string | number | null;
 }
 
+/**
+ * Live shape of GET /onchain/networks/solana/tokens/{mint}/top_holders
+ * (verified against the Analyst plan on 2026-12-05): a single object whose
+ * attributes carry the holder list — NOT an array of holder objects.
+ */
 export interface TopHoldersResponse {
-  data: Array<{
+  data: {
     id?: string;
     type?: string;
-    attributes?: TopHolderEntry;
-  }>;
+    attributes?: {
+      last_updated_at?: string;
+      holders?: TopHolderEntry[];
+    };
+  };
 }
 
 export interface OhlcvResponse {

@@ -83,6 +83,25 @@ export function fixtureTransport(
   };
 }
 
+/**
+ * Extract holder percentages (numbers, percent 0-100) from a top_holders
+ * response. The live API nests the list at data.attributes.holders and
+ * sends percentages as strings; anything unparseable is dropped rather
+ * than estimated.
+ */
+export function holderPercentages(res: TopHoldersResponse): number[] {
+  const holders = res?.data?.attributes?.holders ?? [];
+  return holders
+    .map((h) => {
+      const n =
+        typeof h?.percentage === "string"
+          ? Number.parseFloat(h.percentage)
+          : h?.percentage;
+      return typeof n === "number" && Number.isFinite(n) ? n : null;
+    })
+    .filter((n): n is number => n !== null);
+}
+
 export interface CoinGeckoClientOptions {
   apiKey?: string;
   plan: "demo" | "pro";
