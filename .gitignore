@@ -1,0 +1,24 @@
+# Secrets — never commit real keys (a leaked key disqualifies the entry)
+.env
+.env.*
+!.env.example
+.keys/
+
+# Runtime data
+.cache/
+watchlist.json
+reports/*
+alerts/*
+!reports/.gitkeep
+!alerts/.gitkeep
+!reports/sample-report.md
+!reports/sample-report.html
+!alerts/sample-alert.md
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+*.log
