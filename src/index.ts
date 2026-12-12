@@ -197,7 +197,8 @@ async function cmdScreen(cfg: AppConfig, flags: Flags): Promise<void> {
   const client = buildClient(cfg, flags.fixture);
   const pages = flags.pages && flags.pages > 0 ? flags.pages : 2;
   console.log(`TailScout: screening new Solana pools (${pages} page(s))...`);
-  const { survivors, dropped } = await runScreen(client, pages);
+  const { survivors, dropped, warnings } = await runScreen(client, pages);
+  for (const w of warnings) console.log(`TailScout: warning: ${w}`);
   console.log(`\nShortlist (${survivors.length} survivor(s), ${dropped.length} dropped):`);
   for (const [i, s] of survivors.entries()) {
     console.log(
