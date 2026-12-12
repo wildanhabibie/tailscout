@@ -7,9 +7,21 @@ Built for the **AI Agents** track of the Long Tail × CoinGecko hackathon on Sup
 > Demo video (≤ 3 min): _link added before submission_
 > Live demo: this is a CLI agent — the repo is the demo. Run it below.
 
-<!-- TODO before submission: 2–4 screenshots or GIFs are required by the listing.
-     Planned: (1) terminal scout run, (2) generated memo, (3) Solana Explorer anchor tx,
-     (4) watch-mode alert. -->
+## Screenshots
+
+Live run on 12 December 2026 — scout by ticker, memo anchored on Solana devnet:
+
+![Terminal scout run](docs/screenshots/terminal-scout.png)
+
+![Generated due-diligence memo](docs/screenshots/memo-report.png)
+
+Autonomous screening of new Solana pools, with drop reasons:
+
+![Terminal screen run](docs/screenshots/terminal-screen.png)
+
+Anchor verification — the memo on disk is exactly the anchored report:
+
+![Terminal verify run](docs/screenshots/terminal-verify.png)
 
 ## What it does
 
