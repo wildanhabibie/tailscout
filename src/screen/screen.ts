@@ -38,6 +38,8 @@ export interface DroppedRow {
 export interface ScreenResult {
   survivors: ScreenRow[];
   dropped: DroppedRow[];
+  /** Non-fatal problems, e.g. a later new-pools page failing to load. */
+  warnings: string[];
 }
 
 export const MIN_RESERVE_USD = 10_000;
@@ -102,9 +104,25 @@ export async function runScreen(
 ): Promise<ScreenResult> {
   const survivors: ScreenRow[] = [];
   const dropped: DroppedRow[] = [];
+  const warnings: string[] = [];
+  const seenPools = new Set<string>();
   const nowMs = Date.now();
   for (let page = 1; page <= pages; page++) {
-    const res = await client.newPools(page);
+    let res;
+    try {
+      res = await client.newPools(page);
+    } catch (err) {
+      // Page 1 failing means no feed at all — fatal. A later page failing
+      // (the live API has answered HTTP 400 for page 2) must not throw away
+      // the pages already screened: stop paginating and say so.
+      if (page === 1) throw err;
+      warnings.push(
+        `new_pools page ${page} failed (${err instanceof Error ? err.message : String(err)}); ` +
+          `screened ${page - 1} page(s) only`,
+      );
+      break;
+    }
+    if ((res.data ?? []).length === 0) break;
     const symbols = new Map<string, { symbol: string; gtScore: number | null }>();
     for (const inc of res.included ?? []) {
       if (inc.type === "token") {
@@ -121,6 +139,9 @@ export async function runScreen(
       }
     }
     for (const pool of res.data ?? []) {
+      // The feed shifts between page fetches; never screen a pool twice.
+      if (seenPools.has(pool.attributes.address)) continue;
+      seenPools.add(pool.attributes.address);
       const { row, dropReason } = evaluatePool(pool, symbols, nowMs);
       if (row) survivors.push(row);
       else if (dropReason) {
@@ -129,5 +150,5 @@ export async function runScreen(
     }
   }
   survivors.sort((a, b) => b.rankScore - a.rankScore);
-  return { survivors, dropped };
+  return { survivors, dropped, warnings };
 }
