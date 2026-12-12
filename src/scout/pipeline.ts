@@ -43,8 +43,17 @@ export async function resolveToken(
   if (looksLikeMint(trimmed)) return { mint: trimmed, via: "mint address" };
   const candidates = await client.onchainSearchTokens(trimmed);
   if (candidates.length === 0) {
+    // Fallback: classic CoinGecko search, then read the Solana contract
+    // address off the coin's platforms map. Any failure here still ends in
+    // the same friendly "not found" below — never a raw HTTP error.
+    const viaClassic = await resolveViaClassicSearch(client, trimmed).catch(
+      () => null,
+    );
+    if (viaClassic) return viaClassic;
     throw new Error(
-      `Could not resolve "${input}" to a Solana token. Pass a mint address instead.`,
+      `Could not resolve "${input}" to a Solana token (onchain search found ` +
+        `nothing and classic search has no Solana contract for it). ` +
+        `Pass a mint address instead.`,
     );
   }
   const exact = candidates.filter(
@@ -58,6 +67,34 @@ export async function resolveToken(
     mint: best.address,
     via: `onchain search (${best.symbol}, gt_score ${best.gtScore ?? "n/a"})`,
   };
+}
+
+/**
+ * Classic-search fallback for ticker resolution: exact-symbol coins first,
+ * at most three coin lookups, first Solana platform address that looks
+ * like a mint wins. Returns null when nothing usable turns up.
+ */
+async function resolveViaClassicSearch(
+  client: CoinGeckoClient,
+  query: string,
+): Promise<Resolution | null> {
+  const res = await client.searchCoins(query);
+  const coins = res.coins ?? [];
+  const exact = coins.filter(
+    (c) => c.symbol?.toUpperCase() === query.toUpperCase(),
+  );
+  const ordered = [...exact, ...coins.filter((c) => !exact.includes(c))];
+  for (const coin of ordered.slice(0, 3)) {
+    const detail = await client.coinById(coin.id).catch(() => null);
+    const mint = detail?.platforms?.solana ?? null;
+    if (mint && looksLikeMint(mint)) {
+      return {
+        mint,
+        via: `classic search fallback (${coin.symbol}, coin id ${coin.id})`,
+      };
+    }
+  }
+  return null;
 }
 
 export interface Comparables {
