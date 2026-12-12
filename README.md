@@ -4,7 +4,7 @@
 Built for the **AI Agents** track of the Long Tail × CoinGecko hackathon on Superteam Earn
 (1–15 December 2026).
 
-> Demo video (≤ 3 min): _link added before submission_
+> Demo video (≤ 3 min): https://youtu.be/M9N1Q4nckQw
 > Live demo: sample report from a live run — https://wildanhabibie.github.io/tailscout/
 > (TailScout itself is a CLI agent; run it below.)
 
