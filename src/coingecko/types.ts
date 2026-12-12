@@ -157,6 +157,8 @@ export interface CoinByIdResponse {
   symbol: string;
   name: string;
   asset_platform_id?: string | null;
+  /** Contract address per platform id, e.g. { solana: "<mint>" }. */
+  platforms?: Record<string, string | null>;
   categories?: string[];
   market_data?: {
     current_price?: { usd?: number };

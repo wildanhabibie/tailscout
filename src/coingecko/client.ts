@@ -314,9 +314,14 @@ export class CoinGeckoClient {
     return this.getJson(`/search?query=${encodeURIComponent(query)}`);
   }
 
-  /** Onchain search; returns Solana token candidates for ticker resolution. */
+  /**
+   * Onchain search; returns Solana token candidates for ticker resolution.
+   * The endpoint answers HTTP 404 when nothing matches — that is an empty
+   * result, not a failure, so it resolves to [] and callers can fall back
+   * or report "not found" in their own words.
+   */
   async onchainSearchTokens(query: string): Promise<OnchainSearchToken[]> {
-    const res = await this.getJson<{
+    let res: {
       data?: Array<{
         id?: string;
         attributes?: {
@@ -327,7 +332,15 @@ export class CoinGeckoClient {
         };
         relationships?: { network?: { data?: { id?: string } } };
       }>;
-    }>(`/onchain/search?query=${encodeURIComponent(query)}`);
+    };
+    try {
+      res = await this.getJson(
+        `/onchain/search?query=${encodeURIComponent(query)}`,
+      );
+    } catch (err) {
+      if (err instanceof CgError && err.status === 404) return [];
+      throw err;
+    }
     const out: OnchainSearchToken[] = [];
     for (const item of res.data ?? []) {
       const attrs = item.attributes ?? {};
